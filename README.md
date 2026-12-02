@@ -1,13 +1,13 @@
-# Machine Learning Template
+# Python Template
 
-This project provides a machine learning quickstart template using PyTorch Lightning, Hydra, MLflow, and uv.
+A quickstart template for RationAI Python projects using Hydra, MLflow, and uv.
 
 ## Installation
 
 1.  **Clone the repository:**
     ```bash
     git clone <your-repository-url>
-    cd machine-learning
+    cd <your-repository>
     ```
 2.  **Install uv:**
     Follow the instructions on the [uv website](https://docs.astral.sh/uv/getting-started/installation/) if you don't have it installed.
@@ -21,72 +21,65 @@ This project provides a machine learning quickstart template using PyTorch Light
     uv sync --extra job
     ```
 
+## Getting Started
+
+After creating a repository from this template:
+
+1.  Rename the `project_name/` package and update `name` in [`pyproject.toml`](pyproject.toml).
+2.  Fill in the `TODO` values in [`configs/base.yaml`](configs/base.yaml) (data path, project path, MLflow experiment name).
+3.  Replace `project_name` in [`scripts/run_job.py`](scripts/run_job.py).
+
 ## Configuration
 
 This project uses [Hydra](https://hydra.cc/) for configuration management.
 
 -   Configuration files are located in the [`configs/`](configs) directory.
--   The configuration file [`configs/base.yaml`](configs/base.yaml) is the default project configuration which all other configurations inherit from.
--   You can override configuration parameters directly from the command line. For example, to change the batch size:
+-   [`configs/base.yaml`](configs/base.yaml) is the default project configuration which all other configurations inherit from.
+-   You can override configuration parameters directly from the command line:
     ```bash
-    uv run python -m <project_name> mode=fit data.batch_size=64
+    uv run python -m <project_name> metadata.run_name=my-run
     ```
-    Such approach is recomended throughtout development process, however, when submitting final changes to master branch it's recommended to create separate experiment configuration files in the `experiment` subdirectory for better organization and reproducibility.
--   The structure of the configs directory should follow the example below.
+    This is recommended during development. When submitting final changes to the main branch, create separate experiment configuration files in an `experiment` subdirectory for better organization and reproducibility.
+-   Please do not delete the `configs/hydra` directory as it is required for Hydra execution.
+-   Organize the configs directory as shown below. Only `hydra/` and `base.yaml` come with the template; add the other folders as your project needs them.
     ```plaintext
     configs
-    ├── data                        # Data-related configurations
     ├── experiment                  # Experiment-specific configurations
-    │   └── <some_experiment>
-    ├── hydra
+    │   └── <some_experiment>.yaml
+    ├── hydra                       # Hydra settings (do not delete)
     │   ├── default.yaml
     │   └── job_logging
     │       └── custom.yaml
-    ├── logger
-    │   └── mlflow.yaml
-    ├── preprocessing
-    │   ├── qc.yaml
-    │   ├── tiling.yaml
-    │   └── tissue_masks.yaml
-    ├── base.yaml
-    ├── preprocessing.yaml
-    ├── ml.yaml
-    └── ml
-        └── <some_configurations>   # Place your training configurations here
+    └── base.yaml                   # Default configuration inherited by all others
     ```
--   Please do not delete the `configs/hydra` directory as it is required for Hydra execution.
--   MLflow is configured as the default logger (see [`configs/default.yaml`](configs/default.yaml)).
+
+## Experiment Tracking
+
+Runs are logged to [MLflow](https://mlflow.org/). The experiment and run are set by the `metadata` section of the config, and the resolved config is logged as an artifact of every run.
+
+-   On the cluster, set `MLFLOW_TRACKING_URI` to the tracking server.
+-   Locally, runs are stored in `mlflow.db`. Browse them with:
+    ```bash
+    uv run mlflow ui
+    ```
 
 ## Usage
 
--   **Train the model:**
-    ```bash
-    uv run python -m <project_name> mode=fit
-    ```
+```bash
+uv run python -m <project_name>
+```
 
--   **Validate the model:**
-    Requires a checkpoint path to be set in the configuration (e.g., `checkpoint=path/to/your/checkpoint.ckpt`) or passed via the command line.
-    ```bash
-    uv run python -m <project_name> mode=validate checkpoint=path/to/checkpoint.ckpt
-    ```
-
--   **Test the model:**
-    Requires a checkpoint path.
-    ```bash
-    uv run python -m <project_name> mode=test checkpoint=path/to/checkpoint.ckpt
-    ```
-
--   **Run prediction:**
-    Requires a checkpoint path.
-    ```bash
-    uv run python -m <project_name> mode=predict checkpoint=path/to/checkpoint.ckpt
-    ```
-
-
-## Linting, Formatting and Type Checking:
+To run on the cluster, edit and run [`scripts/run_job.py`](scripts/run_job.py):
 
 ```bash
-uvx ruff check  # Check and fix linting issues
-uvx ruff format # Format code
-uv run mypy .     # Run mypy
+uv run python scripts/run_job.py
+```
+
+## Testing, Linting, Formatting and Type Checking
+
+```bash
+uv run pytest    # Run tests
+uvx ruff check   # Check and fix linting issues
+uvx ruff format  # Format code
+uv run mypy .    # Run mypy
 ```

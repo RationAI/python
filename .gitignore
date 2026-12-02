@@ -167,6 +167,7 @@ cython_debug/
 mlruns/
 mlflow_store/
 mlflow_artifacts/
+mlflow.db
 
 # Pytorch Lightning
 lightning_logs/
